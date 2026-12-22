@@ -1,17 +1,18 @@
 import { fetchProducts } from './api.js';
-import { loadCatalog, readCachedProducts } from './store.js';
+import { loadCatalog, readCachedProducts, cacheProducts } from './store.js';
 import { buildIndex, search } from './search.js';
 import { formatPrice, timeAgo } from './format.js';
 import { SECTIONS, sectionName } from './sections.js';
 import { renderMap } from './map.js';
 
 const $ = s => document.querySelector(s);
-const q = $('#q'), list = $('#list'), lado = $('#lado'), aviso = $('#aviso'), sheet = $('#sheet'), toastEl = $('#toast');
+export const sheet = document.querySelector('#sheet');
+const q = $('#q'), list = $('#list'), lado = $('#lado'), aviso = $('#aviso'), toastEl = $('#toast');
 
 let products = [];
 let index = [];
 
-const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 
 export function setProducts(next) {
   products = next;
@@ -19,6 +20,16 @@ export function setProducts(next) {
   render();
 }
 export const getProduct = id => products.find(p => p.id === id);
+
+// Después de guardar o borrar: memoria, caché del teléfono y pantalla quedan iguales a la base.
+export function replaceProduct(saved) {
+  setProducts([...products.filter(p => p.id !== saved.id), saved]);
+  cacheProducts(localStorage, products);
+}
+export function removeProduct(id) {
+  setProducts(products.filter(p => p.id !== id));
+  cacheProducts(localStorage, products);
+}
 
 function row(p, showSection) {
   const img = p.image_url ? `<img class="foto-mini" src="${esc(p.image_url)}" alt="" loading="lazy">` : '';

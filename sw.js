@@ -1,6 +1,6 @@
 // Abre la app sin señal. Con señal trae siempre los archivos nuevos (así una actualización
 // nunca mezcla archivos viejos y nuevos); si la red falla o tarda más de 3 s, usa la copia guardada.
-const CACHE = 'almacen-v2';
+const CACHE = 'almacen-v3';
 const TIMEOUT = 3000;
 const FILES = [
   './', 'index.html', 'styles.css', 'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png',

@@ -6,7 +6,7 @@ create table if not exists products (
   name text not null check (length(trim(name)) > 0),
   price integer not null check (price >= 0 and price <= 1000000),
   unit text check (unit in ('kg', '2x')),
-  section text not null check (section in (
+  section text not null check (section in ('verduras', 'mascotas', 'carbon',
     'estante-1', 'cooler-bebidas', 'estante-2', 'estante-3', 'estante-4',
     'pan-ideal', 'confites', 'congelados', 'helados', 'cooler-caja')),
   tags text not null default '',

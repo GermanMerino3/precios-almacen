@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 
 const HEADERS = {
+  'Frutas y verduras': 'verduras',
   'Estante 1': 'estante-1',
   'Cooler bebidas coca cola': 'cooler-bebidas',
   'Estante 2': 'estante-2',
@@ -13,6 +14,8 @@ const HEADERS = {
   'Cooler congelados caja': 'congelados',
   'Cooler helados': 'helados',
   'Cooler caja': 'cooler-caja',
+  'Perro y gato': 'mascotas',
+  'Carbón': 'carbon',
 };
 
 // Palabras para quien no conoce la marca.

@@ -22,14 +22,14 @@ test('línea sin precio que no es sección es error', () => {
   assert.deepEqual(parsePriceText('Estante 1\nCosa rara').errors, ['Cosa rara']);
 });
 
-test('PDF real: 245 productos, 10 secciones, sin errores', () => {
+test('lista real: 255 productos, 13 secciones, sin errores', () => {
   const { products, errors } = parsePriceText(readFileSync('data/precios.txt', 'utf8'));
   assert.deepEqual(errors, []);
-  assert.equal(products.length, 245);
+  assert.equal(products.length, 255);
   const count = s => products.filter(p => p.section === s).length;
   assert.deepEqual(
-    ['estante-1', 'cooler-bebidas', 'estante-2', 'estante-3', 'estante-4', 'pan-ideal', 'confites', 'congelados', 'helados', 'cooler-caja'].map(count),
-    [42, 29, 51, 25, 13, 9, 16, 31, 10, 19]);
+    ['verduras', 'estante-1', 'cooler-bebidas', 'estante-2', 'estante-3', 'estante-4', 'pan-ideal', 'confites', 'congelados', 'helados', 'cooler-caja', 'mascotas', 'carbon'].map(count),
+    [6, 42, 29, 51, 25, 13, 9, 16, 31, 10, 20, 2, 1]);
 });
 
 test('SQL escapa comillas', () => {

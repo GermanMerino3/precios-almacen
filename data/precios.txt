@@ -1,5 +1,13 @@
 Precios
 
+Frutas y verduras
+Tomate 1800 kg
+Papas 1300 kg
+Limones 1500 kg
+Ajo 250
+Cebolla chica 350
+Cebolla grande 450
+
 Estante 1
 Killer 2850
 Arom 1750
@@ -261,4 +269,12 @@ Jamón sandwich pf 7900 kg
 Jamón planchado de pollo 9900 kg
 Queso laminado colun 10900 kg
 Queso filadelfia frutillar caja 2450
+Pan 2300 kg
+
+Perro y gato
+Comida de perro 2350
+Comida de gato 2900
+
+Carbón
+Bolsa de carbón 2500
 

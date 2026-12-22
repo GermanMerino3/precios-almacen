@@ -1,5 +1,11 @@
 delete from products;
 insert into products (name, price, unit, section, tags) values
+('Tomate', 1800, 'kg', 'verduras', ''),
+('Papas', 1300, 'kg', 'verduras', ''),
+('Limones', 1500, 'kg', 'verduras', ''),
+('Ajo', 250, null, 'verduras', ''),
+('Cebolla chica', 350, null, 'verduras', ''),
+('Cebolla grande', 450, null, 'verduras', ''),
 ('Killer', 2850, null, 'estante-1', 'insecticida mata moscas zancudos'),
 ('Arom', 1750, null, 'estante-1', 'desodorante ambiental aromatizante'),
 ('Poett', 2300, null, 'estante-1', 'desodorante ambiental aromatizante'),
@@ -244,4 +250,8 @@ insert into products (name, price, unit, section, tags) values
 ('Jamón sandwich pf', 7900, 'kg', 'cooler-caja', ''),
 ('Jamón planchado de pollo', 9900, 'kg', 'cooler-caja', ''),
 ('Queso laminado colun', 10900, 'kg', 'cooler-caja', ''),
-('Queso filadelfia frutillar caja', 2450, null, 'cooler-caja', '');
+('Queso filadelfia frutillar caja', 2450, null, 'cooler-caja', ''),
+('Pan', 2300, 'kg', 'cooler-caja', ''),
+('Comida de perro', 2350, null, 'mascotas', ''),
+('Comida de gato', 2900, null, 'mascotas', ''),
+('Bolsa de carbón', 2500, null, 'carbon', '');

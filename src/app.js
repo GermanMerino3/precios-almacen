@@ -50,9 +50,12 @@ export function render() {
   const query = q.value.trim();
   document.body.classList.toggle('buscando', query !== '');
   if (query) {
-    const hits = search(index, query);
+    const { items: hits, fuzzy } = search(index, query);
+    const count = hits.length === 1 ? '1 producto' : `${hits.length} productos`;
+    const resumen = fuzzy ? `No hay productos con «${esc(query)}». Los más parecidos:` : count;
     list.innerHTML = hits.length
-      ? `<p class="resumen">${hits.length === 1 ? '1 producto' : `${hits.length} productos`}</p><ul class="lista">${hits.map(p => row(p, true)).join('')}</ul>`
+      ? `<p class="resumen">${resumen}</p><ul class="lista">${hits.map(p => row(p, true)).join('')}</ul>` +
+        (fuzzy ? `<button class="boton agregar" data-act="nuevo" data-name="${esc(query)}">Agregar «${esc(query)}»</button>` : '')
       : `<div class="vacio"><p>No hay productos con «${esc(query)}».</p>` +
         `<button class="boton" data-act="nuevo" data-name="${esc(query)}">Agregar «${esc(query)}»</button></div>`;
     return;

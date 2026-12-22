@@ -1,6 +1,7 @@
-// Abre la app sin señal: sirve los archivos propios desde caché y los actualiza por detrás.
-// Subir el número en cada publicación para tirar la caché vieja.
-const CACHE = 'almacen-v1';
+// Abre la app sin señal. Con señal trae siempre los archivos nuevos (así una actualización
+// nunca mezcla archivos viejos y nuevos); si la red falla o tarda más de 3 s, usa la copia guardada.
+const CACHE = 'almacen-v2';
+const TIMEOUT = 3000;
 const FILES = [
   './', 'index.html', 'styles.css', 'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png',
   'src/app.js', 'src/edit.js', 'src/api.js', 'src/config.js', 'src/store.js', 'src/search.js',
@@ -17,16 +18,22 @@ self.addEventListener('activate', e => {
     .then(() => self.clients.claim()));
 });
 
+async function fromNetwork(request) {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), TIMEOUT);
+  try {
+    const res = await fetch(request, { signal: ctrl.signal, cache: 'no-cache' });
+    if (res.ok) await (await caches.open(CACHE)).put(request, res.clone());
+    return res;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 self.addEventListener('fetch', e => {
   const url = new URL(e.request.url);
-  // Supabase (precios, fotos, guardados) siempre va a la red; la app tiene su propia caché de precios.
+  // Supabase (precios, fotos, guardados) va directo a la red; la app tiene su propia caché de precios.
   if (e.request.method !== 'GET' || url.origin !== location.origin) return;
-  e.respondWith(caches.open(CACHE).then(async cache => {
-    const cached = await cache.match(e.request, { ignoreSearch: true });
-    const fresh = fetch(e.request)
-      .then(res => { if (res.ok) cache.put(e.request, res.clone()); return res; })
-      .catch(() => cached);
-    if (cached) e.waitUntil(fresh);
-    return cached ?? fresh;
-  }));
+  e.respondWith(fromNetwork(e.request).catch(async () =>
+    (await caches.match(e.request, { ignoreSearch: true })) ?? Response.error()));
 });

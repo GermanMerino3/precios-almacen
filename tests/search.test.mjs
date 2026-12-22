@@ -7,7 +7,7 @@ import { normalize, buildIndex, search } from '../src/search.js';
 const products = parsePriceText(readFileSync('data/precios.txt', 'utf8')).products.map((p, id) => ({ ...p, id }));
 const NAMES = { 'cooler-bebidas': 'Cooler bebidas', helados: 'Cooler helados', 'pan-ideal': 'Stand Pan Ideal' };
 const index = buildIndex(products, id => NAMES[id] ?? id);
-const names = q => search(index, q).map(p => p.name);
+const names = q => search(index, q).items.map(p => p.name);
 
 test('normalize', () => {
   assert.equal(normalize('  Jabón   LÍQUIDO '), 'jabon liquido');
@@ -49,4 +49,33 @@ test('rápido: 100 búsquedas en menos de 200 ms', () => {
   const t = performance.now();
   for (let i = 0; i < 100; i++) search(index, i % 2 ? 'coca' : 'galleta grande');
   assert.ok(performance.now() - t < 200);
+});
+
+test('con errores de tipeo devuelve lo más parecido', () => {
+  assert.ok(names('jabom').includes('Jabón popeye'));
+  assert.equal(names('detergnte')[0], 'Detergente Bio 2.5kg'); // parecido en el nombre antes que en las palabras de búsqueda
+  assert.ok(names('mallonesa').some(n => n.startsWith('Mayonesa')));
+  assert.equal(names('galeta soda')[0], 'Galleta soda grande');
+  assert.equal(search(index, 'jabom').fuzzy, true);
+});
+
+test('palabras pegadas', () => {
+  assert.ok(names('cocacola').includes('Bebida retornable coca cola 2L'));
+  assert.equal(search(index, 'cocacola').fuzzy, false);
+});
+
+test('si hay coincidencias exactas no mezcla parecidos', () => {
+  assert.equal(search(index, 'pan').fuzzy, false);
+  assert.ok(!names('arroz').includes('Atún San José'));
+});
+
+test('lo que no se parece a nada sigue sin resultados', () => {
+  assert.deepEqual(names('zzzz'), []);
+  assert.deepEqual(names('xqw'), []);
+});
+
+test('búsqueda aproximada también es rápida', () => {
+  const t = performance.now();
+  for (let i = 0; i < 50; i++) search(index, i % 2 ? 'mallonesa helmanz' : 'detergnte');
+  assert.ok(performance.now() - t < 250);
 });

@@ -1,0 +1,264 @@
+Precios
+
+Estante 1
+Killer 2850
+Arom 1750
+Poett 2300
+Trapero húmedo 2650
+Confort 1850
+Noble 1590
+Igenix limpia piso 1450
+Limpia piso poett 1850
+Limpia piso virutec 1650
+Clorogel igenix 1450
+Clorinda grande 1450
+Soft 2100
+Fuzol suavizante 1750
+Detergente Bio 2.5kg 4890
+Omo 800g 2350
+Ariel 2290
+Omo 400g 1590
+Familand shampoo o acondicionador 1950
+Shampoo o acondicionador ballerina 1890
+Toallas húmedas 1250
+Toalla higiénicas ladysoft 1590
+Ladysoft nocturna 2500
+Protector diario ladysoft 1650
+Cera botella 1500
+Cera en crema 2150
+Sachet de gato y perro 850
+Limpiador crema Virutex 1850
+Lava loza Win 1650
+Lava loza quix 1850
+Jabón popeye 1550
+Cloro ropa color o blanca 1200
+Bolsas de basura 50x70 850
+Bolsas de basura 70 x 90 1350
+Bolsas de basura 80 x 110 2000
+Pilas de calefont 2500
+Ampolletas 1000
+Jabón líquido ballerina 1890
+Desodorante rexona 2850
+Desodorante axe 2850
+Colonia de niño 2450
+Desodorante en barra 2650
+Pasta de dientes 1200
+Cooler bebidas coca cola
+Monster 1950
+Redbull grande 2450
+Redbull chica 1850
+Latas de bebida 1200
+Score 1450
+Bebidas 591 cc 1400
+Agua vital 600 ml 1000
+Cachantun 600 ml 850
+electrolitos Fastlyte 2000
+Agua más 600 ml 1350
+Gatorade 1L 1750
+Gatorade 700 ml 1650
+Powerade 1850
+Watts 1.5 L 2100
+Pepsi zero o normal 2L 2350
+Bebida retornable CCU 2L 2000
+Bebida retornable coca cola 2L 2000
+Cachantun 1600 ml 1200
+Vital 1600 ml 1300
+Agua más 1600 ml 1750
+Bebidas desechables CCU 3L 2600
+Bebida retornable coca cola 3L 2600
+Agua mineral benedictino o manantial 3L 1500
+Kem Xtreme 2350
+Coca cola Zero azúcar Zero cafeína 2300
+Bebida coca cola desechable 2.5 L 2850
+Bebida coca cola desechable 3 L 3000
+Bidón agua manantial 1500
+Rockstar 1300
+
+Estante 2
+Choritos antartica 1000
+Atún San José 1650
+Cholgas 1850
+Palmitos 1750
+Champiñon en tarro 1850
+Durazno esmeralda 1850
+Durazno bonanza 1950
+Piña esmeralda 1950
+Nova grande 3150
+Nova 3 rollos 1490
+Servilletas nova 450
+Te mildred 1450
+Te supremo 1750
+Te de hierbas 1650
+Azúcar la patrona 1450
+Azúcar Iansa 1750
+Azúcar rubia 1450
+Hierba mate (todas las marcas) 2950
+Nescafé dolca 5650
+Nescafé tradición 170g 8500
+Nescafé 120 g 4900
+Arvejas partidas bonanza 1750
+Chuchoca 650
+Vinagres traverso vino tinto y vino rosado 1450
+Vinagre de manzana 1750
+Jugo de limon 1450
+Mayonesa helmans grande 2650
+Aceite parral 2200
+Aceite natura 2750
+Leche semidescremada 1590
+Leche entera 1590
+Leche chocolate 1 L 1850
+Leche sin lactosa 1 L 1750
+Crema de leche en caja 1450
+Leche condensada 2250
+Soja 1550
+Endulzante 3150
+Azúcar flor 1250
+Salsa americana 1350
+Mermeladas watts 1590
+Fajitas L tia rosa 1850
+Tortilla burrera 2850
+Arroz valle del oro 1890
+Arroz banquete 2250
+Tallarines y pastas 1150
+Sal lobos 650
+Sopa maggi 890
+Aji JC 650
+Aji quinchamali 750
+Salsa de tomate 590
+Harina 1300
+
+Estante 3
+Galleta soda grande 1450
+Galleta alteza mackay 1450
+Sal lobos parrillera 2000
+Jalea para preparar 1200
+De todito grande 2850
+Doritos grandes 3150
+Lays grande 3290
+Maruchan 1450
+Mr noodles 1200
+Ketchup chico don Juan 650
+Mostaza don Juan 590
+Mostaza JB 850
+Mayonesa chica 1000
+Polvo royale grande 100g 1550
+Pilas triple A 250
+Pilas doble A 300
+Lysoform 360 g 4390
+Escobilla 1200
+Wyn limpia vidrios 2900
+Velas de cumpleaños 850
+Maquina guillete 1350
+Paquete de velas 1300
+Encendedor 500
+Scotch 350
+Fósforos 250
+
+Estante 4
+Nescafé eco 3650
+Lasaña 2150
+Chantilli 1000
+Manjar chico 1350
+Avena Quaker 2850
+Gold 650
+Nescafe vainilla 850
+Leche en polvo colun bolsa 120 g 1750
+Chancaca pan chico 1250
+Kryspo grande 2000
+Kryspo chica 850
+Sobre de Milo 750
+Sal de mar 1550
+
+Stand pan ideal
+Manqueque 1000
+Pinguino 1000
+Rayita 850
+Takis grande 2200
+Takis chico 1000
+Pan de completo 2200
+Pan de hamburguesa 2850
+Pan molde grande 2850
+Pampita ideal 1850
+
+Estante confites
+Super 8 400
+Trencito grande 3690
+Trencito mediano 2150
+Chocolate Orly 1450
+Gomitas 350
+Galleta toddy 1790
+Galleta triton 1000
+Galleta cuky 1550
+Galleta de vino o mantequilla 1000
+Coyac 200
+Trencito chiquito 350
+Bonobon 300
+Galleta nik 850
+Galleta frac 100
+Galleta serranita o carioca 350
+Chicle bigtime 500
+Cooler congelados caja
+Pechuga, tiritas y filetitos 750 g 6850
+Cubitos de pollo 2950
+Pizza individual 2350
+Pizza familiar 3850
+Vienesas receta del abuelo 1950
+Vienesa PF 1350
+Vienesa sureña super cerdo 1000
+Churrasco king 850
+Hamburguesas superbeef 2 x 1000
+Hamburguesa receta del abuelo 890
+Hamburguesa de pollo PF 690
+Hamburguesa vegetariana 890
+Pechuga pf roja 890
+Pechuga apanada pf celeste 650
+Suprema de pollo apañado 1200
+Nuggets king 1350
+Champiñon en bolsa 1950
+Papa prefrita 500 g 2750
+Papa duquesa 500 g 2250
+Tuto largo o tuto corto 4850
+Chuletas super cerdo 2 x 2500
+Choclo 500 g 1850
+Choclo 200 g 850
+Choclo en trozo 1000
+Arveja 200 g 850
+Primavera 200 g 850
+Sofrito 1000
+Poroto verde 200 g 1000
+Poroto verde 350 g 1850
+Zapallo en trozo 1750
+Nuggets salmon la crianza 2550
+Cooler helados
+Mustang 450
+Mustang blanco 500
+Mora crema 350
+Todos los helados de agua (menos palo palito) 350
+Palo palito 250
+Campeón 600
+Helado Sandia 600
+Plátano manjar 400
+Chirimoya alegre 350
+Casata trendy 3690
+
+Cooler caja
+Mantequilla colun 250 g 3150
+Mantequilla colun 125 g 1890
+Queso laminado frutillar bandeja 2890
+Salame receta del abuelo 2150
+Yogurt 1+1 890
+Yogurt cualquier sabor 350
+Jugo en caja chico 390
+Margarina en pote soprole 2450
+Pate de ternera san Jorge 950
+Paté receta del abuelo 1350
+Queso crema frutillar 890
+Manteca crusina 1300
+Margarina soprole 125 g 850
+Queso en trozo llanquihue 4950
+Jamonada receta del abuelo 8900 kg
+Jamón sandwich pf 7900 kg
+Jamón planchado de pollo 9900 kg
+Queso laminado colun 10900 kg
+Queso filadelfia frutillar caja 2450
+

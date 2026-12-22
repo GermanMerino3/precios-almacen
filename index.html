@@ -11,14 +11,16 @@
   <link rel="apple-touch-icon" href="icons/icon-192.png">
   <script type="module" src="src/app.js"></script>
   <script type="module" src="src/edit.js"></script>
+  <script type="module" src="src/install.js"></script>
 </head>
 <body>
   <header class="barra">
     <form role="search" id="buscar">
       <label class="sr" for="q">Buscar producto</label>
       <input id="q" type="search" inputmode="search" enterkeyhint="search" autocomplete="off"
-             autocapitalize="off" spellcheck="false" placeholder="Buscar producto (ej: confort, coca 2l, pan)">
+             autocapitalize="off" spellcheck="false" placeholder="Buscar (ej: confort, coca 2l)">
     </form>
+    <button id="instalar" class="instalar" data-act="instalar" hidden>Instalar</button>
   </header>
   <p id="aviso" class="aviso" hidden></p>
   <div class="layout">

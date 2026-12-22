@@ -136,6 +136,8 @@ document.addEventListener('keydown', e => {
 document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
 if (matchMedia('(pointer: fine)').matches) q.focus();
 
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+
 const cached = readCachedProducts(localStorage);
 if (cached) setProducts(cached);
 refresh();

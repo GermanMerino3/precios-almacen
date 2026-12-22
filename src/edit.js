@@ -1,4 +1,5 @@
-import { saveProduct, deleteProduct } from './api.js';
+import { saveProduct, deleteProduct, uploadPhoto } from './api.js';
+import { resizeImage } from './photo.js';
 import { formToProduct } from './form.js';
 import { SECTIONS } from './sections.js';
 import { actions, esc, getProduct, openProduct, openSheet, replaceProduct, removeProduct, sheet, toast } from './app.js';
@@ -41,6 +42,8 @@ function formView(p) {
     <details class="mas">
       <summary>Más cambios</summary>
       ${nuevo ? extra : datos + extra + `
+      <label class="boton foto-boton"><span>${p.image_url ? 'Cambiar foto' : 'Sacar o elegir foto'}</span>
+        <input type="file" accept="image/*" class="sr" data-photo></label>
       <div class="acciones">
         <button class="boton primario">Guardar cambios</button>
         <button type="button" class="boton peligro" data-act="borrar" data-id="${p.id}">Borrar producto</button>
@@ -85,17 +88,41 @@ function onPinError(form, err) {
 }
 
 // Mientras espera a la base: botones bloqueados (evita guardar dos veces) y el tocado dice qué pasa.
-async function busy(form, button, label, work) {
-  const buttons = [...form.querySelectorAll('button')];
-  const texts = buttons.map(b => b.textContent);
+async function busy(form, el, label, work) {
+  const buttons = [...form.querySelectorAll('button, input[type=file]')];
+  const prev = el.textContent;
   buttons.forEach(b => { b.disabled = true; });
-  button.textContent = label;
+  el.textContent = label;
   try {
     await work();
   } finally {
-    buttons.forEach((b, i) => { b.disabled = false; b.textContent = texts[i]; });
+    buttons.forEach(b => { b.disabled = false; });
+    el.textContent = prev;
   }
 }
+
+sheet.addEventListener('change', async e => {
+  const input = e.target.closest('[data-photo]');
+  const file = input?.files[0];
+  if (!file) return;
+  const form = input.closest('form');
+  const id = Number(form.dataset.id);
+  const pin = pinFor(form);
+  if (!pin) return;
+  await busy(form, input.previousElementSibling, 'Subiendo foto…', async () => {
+    try {
+      const url = await uploadPhoto(await resizeImage(file));
+      const saved = await saveProduct(pin, { id, image_url: url });
+      localStorage.setItem(PIN_KEY, pin);
+      replaceProduct(saved);
+      openProduct(id);
+      toast('Foto guardada');
+    } catch (err) {
+      input.value = '';
+      onPinError(form, err);
+    }
+  });
+});
 
 sheet.addEventListener('submit', async e => {
   const form = e.target.closest('[data-form=producto]');

@@ -15,6 +15,7 @@ create table if not exists products (
 );
 
 alter table products enable row level security;
+grant select on products to anon, authenticated; -- por si el proyecto no expone tablas nuevas solo
 drop policy if exists "leer precios" on products;
 create policy "leer precios" on products for select to anon, authenticated using (true);
 

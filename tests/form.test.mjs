@@ -21,3 +21,8 @@ test('precio inválido', () => {
 test('nombre vacío', () => {
   assert.deepEqual(formToProduct({ ...base, name: '   ' }, 7), { error: 'Escribe el nombre del producto.', field: 'name' });
 });
+
+test('guardar solo el precio no pisa nombre, sección ni palabras cambiadas en otro teléfono', () => {
+  assert.deepEqual(formToProduct({ ...base, name: 'viejo' }, 7, { onlyPrice: true }), { product: { id: 7, price: 2990 } });
+  assert.equal(formToProduct({ ...base, price: 'x' }, 7, { onlyPrice: true }).field, 'price');
+});

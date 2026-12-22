@@ -36,7 +36,7 @@ function formView(p) {
       <input name="pin" type="password" autocomplete="off" value="${esc(pin)}"></label>
     <p class="error" role="alert" hidden></p>
     <div class="acciones">
-      <button class="boton primario">${nuevo ? 'Agregar producto' : 'Guardar precio'}</button>
+      <button class="boton primario"${nuevo ? '' : ' data-solo-precio'}>${nuevo ? 'Agregar producto' : 'Guardar precio'}</button>
       <button type="button" class="boton" data-act="volver" data-id="${p.id ?? ''}">Cancelar</button>
     </div>
     <details class="mas">
@@ -75,9 +75,13 @@ function pinFor(form) {
   return '';
 }
 
-function onPinError(form, err) {
+// ¿Sigue abierto este formulario? Si la persona cerró la ficha mientras esperaba, el resultado va en un aviso.
+const stillOpen = form => sheet.open && form.isConnected;
+
+function onPinError(form, err, what) {
+  if (err.message === 'bad-pin') localStorage.removeItem(PIN_KEY);
+  if (!stillOpen(form)) return toast(`«${what}»: ${ERRORS[err.message] ?? ERRORS.server}`, 7000);
   if (err.message === 'bad-pin') {
-    localStorage.removeItem(PIN_KEY);
     const field = form.querySelector('[name=pin]');
     field.value = '';
     field.closest('label').hidden = false;
@@ -115,11 +119,11 @@ sheet.addEventListener('change', async e => {
       const saved = await saveProduct(pin, { id, image_url: url });
       localStorage.setItem(PIN_KEY, pin);
       replaceProduct(saved);
-      openProduct(id);
+      if (stillOpen(form)) openProduct(id);
       toast('Foto guardada');
     } catch (err) {
       input.value = '';
-      onPinError(form, err);
+      onPinError(form, err, 'Foto');
     }
   });
 });
@@ -132,7 +136,9 @@ sheet.addEventListener('submit', async e => {
   const id = form.dataset.id ? Number(form.dataset.id) : null;
   const before = id == null ? null : getProduct(id);
   const values = Object.fromEntries(new FormData(form));
-  const { product, error, field } = formToProduct({ ...before, ...values }, id);
+  // "Guardar precio" con "Más cambios" cerrado envía solo el precio; si está abierto, se guarda todo lo visible.
+  const onlyPrice = e.submitter?.hasAttribute('data-solo-precio') && !form.querySelector('details.mas').open;
+  const { product, error, field } = formToProduct({ ...before, ...values }, id, { onlyPrice });
   if (error) return showError(form, error, field);
   const pin = pinFor(form);
   if (!pin) return;
@@ -141,11 +147,11 @@ sheet.addEventListener('submit', async e => {
       const saved = await saveProduct(pin, product);
       localStorage.setItem(PIN_KEY, pin);
       replaceProduct(saved);
-      openProduct(saved.id);
-      const onlyPrice = before && ['name', 'unit', 'section', 'tags'].every(k => (before[k] ?? '') === (saved[k] ?? ''));
-      toast(!before ? 'Producto agregado' : onlyPrice ? 'Precio guardado' : 'Cambios guardados');
+      if (stillOpen(form)) openProduct(saved.id);
+      const samePrice = before && ['name', 'unit', 'section', 'tags'].every(k => (before[k] ?? '') === (saved[k] ?? ''));
+      toast(!before ? 'Producto agregado' : onlyPrice || samePrice ? `Precio guardado: ${saved.name}` : 'Cambios guardados');
     } catch (err) {
-      onPinError(form, err);
+      onPinError(form, err, before ? `${before.name}` : 'Producto nuevo');
     }
   });
 });
@@ -164,10 +170,10 @@ Object.assign(actions, {
         await deleteProduct(pin, p.id);
         localStorage.setItem(PIN_KEY, pin);
         removeProduct(p.id);
-        sheet.close();
+        if (stillOpen(form)) sheet.close();
         toast('Producto borrado');
       } catch (err) {
-        onPinError(form, err);
+        onPinError(form, err, p.name);
       }
     });
   },

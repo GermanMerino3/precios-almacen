@@ -22,11 +22,14 @@ export function setProducts(next) {
 export const getProduct = id => products.find(p => p.id === id);
 
 // Después de guardar o borrar: memoria, caché del teléfono y pantalla quedan iguales a la base.
+let lastLocalChange = 0;
 export function replaceProduct(saved) {
+  lastLocalChange = Date.now();
   setProducts([...products.filter(p => p.id !== saved.id), saved]);
   cacheProducts(localStorage, products);
 }
 export function removeProduct(id) {
+  lastLocalChange = Date.now();
   setProducts(products.filter(p => p.id !== id));
   cacheProducts(localStorage, products);
 }
@@ -88,11 +91,11 @@ export function sheetView(p) {
 export const openProduct = id => openSheet(sheetView(getProduct(id)));
 
 let toastTimer;
-export function toast(text) {
+export function toast(text, ms = 2200) {
   toastEl.textContent = text;
   toastEl.classList.add('ver');
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => toastEl.classList.remove('ver'), 2200);
+  toastTimer = setTimeout(() => toastEl.classList.remove('ver'), ms);
 }
 
 function showAviso(text, retry) {
@@ -101,8 +104,11 @@ function showAviso(text, retry) {
 }
 
 async function refresh() {
+  const started = Date.now();
   try {
     const { products: next, stale } = await loadCatalog({ fetchProducts, storage: localStorage });
+    // Una lista pedida antes de un guardado no debe tapar el precio recién guardado.
+    if (started < lastLocalChange) return;
     showAviso(stale ? 'Sin conexión. Mostrando los precios guardados.' : '');
     setProducts(next);
   } catch {
@@ -123,7 +129,9 @@ export const actions = {
 document.addEventListener('click', e => {
   const el = e.target.closest('[data-act], .fila');
   if (!el) {
-    if (e.target === sheet) sheet.close(); // tocar fuera de la ficha la cierra
+    // Tocar el fondo oscuro cierra la ficha; tocar su borde interior, no.
+    const r = sheet.getBoundingClientRect();
+    if (e.target === sheet && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)) sheet.close();
     return;
   }
   if (el.classList.contains('fila')) return openProduct(Number(el.dataset.id));
@@ -136,7 +144,10 @@ document.addEventListener('keydown', e => {
   if (e.key === '/' && !e.target.closest('input, textarea, select, dialog')) { e.preventDefault(); q.focus(); }
   if (e.key === 'Escape' && e.target === q) { q.value = ''; render(); }
 });
+// Precios cambiados desde otro teléfono: al volver a la app, al recuperar señal y cada 5 minutos (notebook fijo).
 document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
+addEventListener('online', refresh);
+setInterval(() => { if (!document.hidden) refresh(); }, 5 * 60 * 1000);
 if (matchMedia('(pointer: fine)').matches) q.focus();
 
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');

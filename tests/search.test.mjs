@@ -79,3 +79,11 @@ test('búsqueda aproximada también es rápida', () => {
   for (let i = 0; i < 50; i++) search(index, i % 2 ? 'mallonesa helmanz' : 'detergnte');
   assert.ok(performance.now() - t < 250);
 });
+
+test('plurales terminados en -es', () => {
+  for (const [q, n] of [['jabones', 'Jabón popeye'], ['panes', 'Pan de completo'], ['limones', 'Jugo de limon'], ['champiñones', 'Champiñon en tarro']]) {
+    const r = search(index, q);
+    assert.equal(r.fuzzy, false, q);
+    assert.ok(r.items.some(p => p.name === n), q);
+  }
+});

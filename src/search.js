@@ -9,8 +9,8 @@ export function buildIndex(products, sectionName) {
   });
 }
 
-// "galletas" busca "galleta", "pilas" busca "pila".
-const singular = t => (t.length > 3 && t.endsWith('s') ? t.slice(0, -1) : t);
+// "galletas" busca "galleta", "jabones" busca "jabon", "panes" busca "pan".
+const singular = t => (t.length > 4 ? t.replace(/e?s$/, '') : t.length > 3 ? t.replace(/s$/, '') : t);
 
 // Distancia de edición con trasposición ("cocla" ~ "colca" = 1).
 function distance(a, b) {

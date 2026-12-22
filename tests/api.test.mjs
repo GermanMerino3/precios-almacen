@@ -1,6 +1,6 @@
 import { test, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
-import { saveProduct, fetchProducts, deleteProduct } from '../src/api.js';
+import { saveProduct, fetchProducts, deleteProduct, authHeaders } from '../src/api.js';
 
 const realFetch = globalThis.fetch;
 afterEach(() => { globalThis.fetch = realFetch; });
@@ -29,4 +29,16 @@ test('guardar devuelve la fila y envía pin y producto', async () => {
   assert.deepEqual(await saveProduct('123456', { id: 1, price: 5 }), { id: 1, price: 5 });
   assert.match(sent.url, /\/rest\/v1\/rpc\/save_product$/);
   assert.deepEqual(sent.body, { pin: '123456', p: { id: 1, price: 5 } });
+});
+
+test('cada pedido lleva límite de tiempo (señal débil no deja "Guardando…" para siempre)', async () => {
+  let signal;
+  globalThis.fetch = async (url, init) => { signal = init.signal; return { ok: true, status: 200, json: async () => [] }; };
+  await fetchProducts();
+  assert.ok(signal instanceof AbortSignal);
+});
+
+test('clave nueva (publishable) va solo en apikey; clave antigua JWT también como Bearer', () => {
+  assert.deepEqual(authHeaders('sb_publishable_abc'), { apikey: 'sb_publishable_abc' });
+  assert.deepEqual(authHeaders('eyJhbGciOi.x.y'), { apikey: 'eyJhbGciOi.x.y', Authorization: 'Bearer eyJhbGciOi.x.y' });
 });

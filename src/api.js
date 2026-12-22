@@ -1,12 +1,16 @@
 import { SUPABASE_URL, SUPABASE_ANON_KEY } from './config.js';
 
-const headers = (extra = {}) => ({ apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}`, ...extra });
+// Las claves nuevas de Supabase (sb_publishable_…) no son JWT y no van como Bearer; las antiguas (eyJ…) sí.
+export const authHeaders = key =>
+  key.startsWith('eyJ') ? { apikey: key, Authorization: `Bearer ${key}` } : { apikey: key };
+const headers = (extra = {}) => ({ ...authHeaders(SUPABASE_ANON_KEY), ...extra });
+const TIMEOUT = 15000; // con señal débil, mejor avisar "sin conexión" que dejar esperando
 
 // Errores: 'offline' (no hubo respuesta), 'bad-pin' (código del local incorrecto), 'server' (lo demás).
 async function call(path, init = {}) {
   let res;
   try {
-    res = await fetch(SUPABASE_URL + path, { ...init, headers: headers(init.headers) });
+    res = await fetch(SUPABASE_URL + path, { ...init, headers: headers(init.headers), signal: AbortSignal.timeout(TIMEOUT) });
   } catch {
     throw new Error('offline');
   }

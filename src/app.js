@@ -1,0 +1,130 @@
+import { fetchProducts } from './api.js';
+import { loadCatalog, readCachedProducts } from './store.js';
+import { buildIndex, search } from './search.js';
+import { formatPrice, timeAgo } from './format.js';
+import { SECTIONS, sectionName } from './sections.js';
+import { renderMap } from './map.js';
+
+const $ = s => document.querySelector(s);
+const q = $('#q'), list = $('#list'), lado = $('#lado'), aviso = $('#aviso'), sheet = $('#sheet'), toastEl = $('#toast');
+
+let products = [];
+let index = [];
+
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+
+export function setProducts(next) {
+  products = next;
+  index = buildIndex(products, sectionName);
+  render();
+}
+export const getProduct = id => products.find(p => p.id === id);
+
+function row(p, showSection) {
+  const img = p.image_url ? `<img class="foto-mini" src="${esc(p.image_url)}" alt="" loading="lazy">` : '';
+  const where = showSection ? `<small>${esc(sectionName(p.section))}</small>` : '';
+  return `<li><button class="fila" data-id="${p.id}">${img}<span class="nombre">${esc(p.name)}${where}</span>` +
+    `<span class="precio">${formatPrice(p.price, p.unit)}</span></button></li>`;
+}
+
+function renderLado() {
+  const counts = Object.fromEntries(SECTIONS.map(s => [s.id, 0]));
+  for (const p of products) counts[p.section]++;
+  lado.innerHTML = renderMap(null, { interactive: true }) +
+    `<ul class="indice">${SECTIONS.map(s =>
+      `<li><a href="#sec-${s.id}">${esc(s.name)} <span>${counts[s.id]}</span></a></li>`).join('')}</ul>`;
+}
+
+export function render() {
+  const query = q.value.trim();
+  document.body.classList.toggle('buscando', query !== '');
+  if (query) {
+    const hits = search(index, query);
+    list.innerHTML = hits.length
+      ? `<p class="resumen">${hits.length === 1 ? '1 producto' : `${hits.length} productos`}</p><ul class="lista">${hits.map(p => row(p, true)).join('')}</ul>`
+      : `<div class="vacio"><p>No hay productos con «${esc(query)}».</p>` +
+        `<button class="boton" data-act="nuevo" data-name="${esc(query)}">Agregar «${esc(query)}»</button></div>`;
+    return;
+  }
+  renderLado();
+  list.innerHTML = SECTIONS.map(s => {
+    const items = products.filter(p => p.section === s.id).sort((a, b) => a.name.localeCompare(b.name, 'es'));
+    return `<section class="seccion" id="sec-${s.id}"><h2>${esc(s.name)}</h2>` +
+      `<ul class="lista">${items.map(p => row(p, false)).join('')}</ul>` +
+      `<button class="boton agregar" data-act="nuevo" data-section="${s.id}">Agregar producto</button></section>`;
+  }).join('');
+}
+
+// Ficha del producto. El contenido se arma en sheetView y lo reemplazan las vistas de edición.
+export function openSheet(html) {
+  sheet.innerHTML = `<button class="cerrar" data-act="cerrar" aria-label="Cerrar">×</button>${html}`;
+  if (!sheet.open) sheet.showModal();
+}
+
+export function sheetView(p) {
+  const img = p.image_url ? `<img class="foto" src="${esc(p.image_url)}" alt="Foto de ${esc(p.name)}">` : '';
+  return `<h2 id="sheet-titulo">${esc(p.name)}</h2>` +
+    `<p class="etiqueta-precio">${formatPrice(p.price, p.unit)}</p>` +
+    `<p class="donde">${esc(sectionName(p.section))}</p>` +
+    `<p class="cuando">Precio actualizado ${timeAgo(p.updated_at)}</p>${img}` +
+    renderMap(p.section, { interactive: false }) +
+    `<div class="acciones"><button class="boton primario" data-act="editar" data-id="${p.id}">Cambiar precio</button></div>`;
+}
+
+export const openProduct = id => openSheet(sheetView(getProduct(id)));
+
+let toastTimer;
+export function toast(text) {
+  toastEl.textContent = text;
+  toastEl.classList.add('ver');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toastEl.classList.remove('ver'), 2200);
+}
+
+function showAviso(text, retry) {
+  aviso.hidden = !text;
+  aviso.innerHTML = text ? esc(text) + (retry ? ' <button class="boton" data-act="reintentar">Reintentar</button>' : '') : '';
+}
+
+async function refresh() {
+  try {
+    const { products: next, stale } = await loadCatalog({ fetchProducts, storage: localStorage });
+    showAviso(stale ? 'Sin conexión. Mostrando los precios guardados.' : '');
+    setProducts(next);
+  } catch {
+    if (!products.length) {
+      showAviso('');
+      list.innerHTML = '<div class="vacio"><p>No se pudieron cargar los precios. Revisa la conexión.</p>' +
+        '<button class="boton primario" data-act="reintentar">Reintentar</button></div>';
+    }
+  }
+}
+
+// Acciones de los botones; las vistas de edición registran las suyas aquí.
+export const actions = {
+  cerrar: () => sheet.close(),
+  reintentar: refresh,
+};
+
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-act], .fila');
+  if (!el) {
+    if (e.target === sheet) sheet.close(); // tocar fuera de la ficha la cierra
+    return;
+  }
+  if (el.classList.contains('fila')) return openProduct(Number(el.dataset.id));
+  actions[el.dataset.act]?.(el);
+});
+
+$('#buscar').addEventListener('submit', e => { e.preventDefault(); q.blur(); });
+q.addEventListener('input', render);
+document.addEventListener('keydown', e => {
+  if (e.key === '/' && !e.target.closest('input, textarea, select, dialog')) { e.preventDefault(); q.focus(); }
+  if (e.key === 'Escape' && e.target === q) { q.value = ''; render(); }
+});
+document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
+if (matchMedia('(pointer: fine)').matches) q.focus();
+
+const cached = readCachedProducts(localStorage);
+if (cached) setProducts(cached);
+refresh();

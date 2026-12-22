@@ -17,6 +17,15 @@ test('plano interactivo marca la zona activa y enlaza cada sección', () => {
   assert.match(svg, /href="#sec-helados"/);
 });
 
+test('confites se dibuja encima de cooler caja', () => {
+  const svg = renderMap(null, { interactive: false });
+  assert.ok(svg.indexOf('data-section="confites"') > svg.indexOf('data-section="cooler-caja"'));
+});
+
+test('el texto de zonas angostas se achica para caber', () => {
+  assert.match(renderMap(null, { interactive: false }), /font-size:1[0-9](\.\d+)?px[^>]*>Congelados</);
+});
+
 test('mini plano sin enlaces', () => {
   assert.doesNotMatch(renderMap(null, { interactive: false }), /<a /);
 });

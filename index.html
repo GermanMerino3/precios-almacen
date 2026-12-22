@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="es-CL">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#2E5E4E">
+  <title>Precios del almacén</title>
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="src/app.js"></script>
+</head>
+<body>
+  <header class="barra">
+    <form role="search" id="buscar">
+      <label class="sr" for="q">Buscar producto</label>
+      <input id="q" type="search" inputmode="search" enterkeyhint="search" autocomplete="off"
+             autocapitalize="off" spellcheck="false" placeholder="Buscar producto (ej: confort, coca 2l, pan)">
+    </form>
+  </header>
+  <p id="aviso" class="aviso" hidden></p>
+  <div class="layout">
+    <aside id="lado"></aside>
+    <main id="list" aria-live="polite"></main>
+  </div>
+  <dialog id="sheet" aria-labelledby="sheet-titulo"></dialog>
+  <div id="toast" role="status"></div>
+</body>
+</html>

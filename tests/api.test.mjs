@@ -42,3 +42,11 @@ test('clave nueva (publishable) va solo en apikey; clave antigua JWT también co
   assert.deepEqual(authHeaders('sb_publishable_abc'), { apikey: 'sb_publishable_abc' });
   assert.deepEqual(authHeaders('eyJhbGciOi.x.y'), { apikey: 'eyJhbGciOi.x.y', Authorization: 'Bearer eyJhbGciOi.x.y' });
 });
+
+test('la base responde 401 (código malo) o 429 (bloqueado por intentos)', async () => {
+  globalThis.fetch = respond(401, null);
+  await assert.rejects(saveProduct('x', { id: 1, price: 5 }), { message: 'bad-pin' });
+  globalThis.fetch = respond(429, null);
+  await assert.rejects(saveProduct('x', { id: 1, price: 5 }), { message: 'locked' });
+  await assert.rejects(deleteProduct('x', 1), { message: 'locked' });
+});

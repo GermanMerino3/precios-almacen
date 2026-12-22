@@ -27,20 +27,36 @@ create table if not exists app_secret (
 alter table app_secret enable row level security;
 revoke all on app_secret from anon, authenticated;
 
-create or replace function _check_pin(pin text) returns void
+-- Intentos fallidos: tras 8 en 30 minutos se bloquea la edición (también con el código bueno).
+-- Así un código corto no se puede adivinar probando todos; los precios se siguen viendo.
+create table if not exists pin_fail (at timestamptz not null default now());
+alter table pin_fail enable row level security;
+revoke all on pin_fail from anon, authenticated;
+
+drop function if exists _check_pin(text);
+create or replace function _pin_ok(pin text) returns boolean
 language plpgsql security definer set search_path = public, extensions as $$
 begin
-  if not exists (select 1 from app_secret where pin_hash = crypt(pin, pin_hash)) then
-    perform pg_sleep(0.5); -- frena a quien intente adivinar
-    raise exception 'codigo_incorrecto' using errcode = '28P01';
+  if (select count(*) from pin_fail where at > now() - interval '30 minutes') >= 8 then
+    perform set_config('response.status', '429', true);
+    return false;
   end if;
+  if exists (select 1 from app_secret where pin_hash = crypt(pin, pin_hash)) then
+    return true;
+  end if;
+  delete from pin_fail where at < now() - interval '1 day';
+  insert into pin_fail default values;
+  perform pg_sleep(0.5);
+  perform set_config('response.status', '401', true);
+  return false;
 end $$;
 
 create or replace function save_product(pin text, p jsonb) returns products
 language plpgsql security definer set search_path = public, extensions as $$
 declare r products;
 begin
-  perform _check_pin(pin);
+  -- Sin raise: el intento fallido tiene que quedar guardado (un raise lo desharía). PostgREST responde 401/429.
+  if not _pin_ok(pin) then return null; end if;
   if p->>'id' is null then
     insert into products (name, price, unit, section, tags, image_url)
     values (trim(p->>'name'), (p->>'price')::int, p->>'unit', p->>'section',
@@ -68,11 +84,11 @@ end $$;
 create or replace function delete_product(pin text, product_id bigint) returns void
 language plpgsql security definer set search_path = public, extensions as $$
 begin
-  perform _check_pin(pin);
+  if not _pin_ok(pin) then return; end if;
   delete from products where id = product_id;
 end $$;
 
-revoke execute on function _check_pin(text) from public, anon, authenticated;
+revoke execute on function _pin_ok(text) from public, anon, authenticated;
 revoke execute on function save_product(text, jsonb), delete_product(text, bigint) from public;
 grant execute on function save_product(text, jsonb), delete_product(text, bigint) to anon, authenticated;
 

@@ -6,7 +6,7 @@ export const authHeaders = key =>
 const headers = (extra = {}) => ({ ...authHeaders(SUPABASE_ANON_KEY), ...extra });
 const TIMEOUT = 15000; // con señal débil, mejor avisar "sin conexión" que dejar esperando
 
-// Errores: 'offline' (no hubo respuesta), 'bad-pin' (código del local incorrecto), 'server' (lo demás).
+// Errores: 'offline' (no hubo respuesta), 'bad-pin' (código incorrecto), 'locked' (bloqueado por intentos), 'server'.
 async function call(path, init = {}) {
   let res;
   try {
@@ -16,7 +16,8 @@ async function call(path, init = {}) {
   }
   if (res.ok) return res.status === 204 ? null : res.json();
   const body = await res.json().catch(() => ({}));
-  throw new Error(body.code === '28P01' ? 'bad-pin' : 'server');
+  if (res.status === 429) throw new Error('locked');
+  throw new Error(res.status === 401 || body?.code === '28P01' ? 'bad-pin' : 'server');
 }
 
 const rpc = (fn, args) =>

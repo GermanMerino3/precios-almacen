@@ -9,6 +9,7 @@ const storedPin = () => localStorage.getItem(PIN_KEY) || '';
 
 const ERRORS = {
   'bad-pin': 'Código incorrecto.',
+  locked: 'Demasiados intentos con código incorrecto. Espera 30 minutos.',
   offline: 'No se guardó: sin conexión. Intenta de nuevo.',
   server: 'No se guardó. Intenta de nuevo.',
 };

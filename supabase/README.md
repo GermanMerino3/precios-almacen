@@ -3,7 +3,7 @@
 1. Crea una cuenta gratis en <https://supabase.com> y un proyecto nuevo (región São Paulo, la más cercana a Chile). Guarda la contraseña de la base en un lugar seguro.
 2. En el proyecto, abre **SQL Editor**, pega todo `schema.sql` y presiona **Run**.
 3. En una consulta nueva pega todo `seed.sql` y presiona **Run** (carga los 245 productos del PDF).
-4. En otra consulta nueva, crea el código del local. Que sea **largo y con letras** (10 caracteres o más, o tres palabras como `pan-confort-lunes`); **no uses un PIN de números ni una fecha**, porque la dirección de la base es pública y alguien podría probar códigos cortos hasta acertar:
+4. En otra consulta nueva, crea el código del local (cambia `TU-CODIGO` por el tuyo). Tras **8 intentos con código incorrecto en 30 minutos**, la edición se bloquea 30 minutos para todos (los precios se siguen viendo): eso impide adivinar un código corto probando. Igual, mientras más largo, más seguro:
 
    ```sql
    insert into app_secret (pin_hash) values (crypt('TU-CODIGO', gen_salt('bf')))

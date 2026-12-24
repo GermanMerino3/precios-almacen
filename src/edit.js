@@ -160,6 +160,12 @@ sheet.addEventListener('submit', async e => {
 Object.assign(actions, {
   editar: el => openForm(getProduct(Number(el.dataset.id))),
   nuevo: el => openForm({ name: el.dataset.name ?? '', section: el.dataset.section ?? SECTIONS[0].id, tags: '', unit: null }),
+  // Desde la ficha: abre el formulario con "Más cambios" a la vista y usa el mismo borrar (confirma y pide el código si falta).
+  'borrar-ficha': el => {
+    openForm(getProduct(Number(el.dataset.id)));
+    sheet.querySelector('details.mas').open = true;
+    actions.borrar(sheet.querySelector('[data-act=borrar]'));
+  },
   volver: el => (el.dataset.id ? openProduct(Number(el.dataset.id)) : sheet.close()),
   borrar: async el => {
     const form = el.closest('form');

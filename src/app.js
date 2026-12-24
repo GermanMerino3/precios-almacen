@@ -119,7 +119,8 @@ export function sheetView(p) {
     `<p class="donde">${esc(sectionName(p.section))}</p>` +
     `<p class="cuando">Precio actualizado ${timeAgo(p.updated_at)}</p>${img}` +
     renderMap(p.section, { interactive: false }) +
-    `<div class="acciones"><button class="boton primario" data-act="editar" data-id="${p.id}">Cambiar precio</button></div>`;
+    `<div class="acciones"><button class="boton primario" data-act="editar" data-id="${p.id}">Cambiar precio</button>` +
+    `<button class="boton peligro" data-act="borrar-ficha" data-id="${p.id}">Borrar producto</button></div>`;
 }
 
 // Casillas de la pesa para productos por kilo: con una se calcula la otra (ver scaleFill).

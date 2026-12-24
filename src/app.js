@@ -4,6 +4,7 @@ import { buildIndex, search } from './search.js';
 import { formatPrice, timeAgo } from './format.js';
 import { SECTIONS, sectionName } from './sections.js';
 import { renderMap } from './map.js';
+import { readCart, saveCart, qtyOf } from './cart.js';
 
 const $ = s => document.querySelector(s);
 export const sheet = document.querySelector('#sheet');
@@ -11,6 +12,7 @@ const q = $('#q'), list = $('#list'), lado = $('#lado'), aviso = $('#aviso'), to
 
 let products = [];
 let index = [];
+let cart = readCart(localStorage);
 
 export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 
@@ -34,11 +36,36 @@ export function removeProduct(id) {
   cacheProducts(localStorage, products);
 }
 
+// Control del carrito: "+" solo, o "− cantidad +". Los productos por kilo abren la pesa.
+export function qtyControl(p, qty = qtyOf(cart, p.id)) {
+  const name = esc(p.name);
+  if (p.unit === 'kg') return `<span class="ctrl"><button class="paso" data-act="pesar" data-id="${p.id}" aria-label="Pesar ${name} para el carrito">+</button></span>`;
+  const mas = `<button class="paso" data-act="mas" data-id="${p.id}" aria-label="Añadir ${name}${p.unit === '2x' ? ' (pack)' : ''}">+</button>`;
+  if (!qty) return `<span class="ctrl">${mas}</span>`;
+  return `<span class="ctrl"><button class="paso" data-act="menos" data-id="${p.id}" aria-label="Quitar uno de ${name}">−</button>` +
+    `<input class="cantidad" data-qty data-id="${p.id}" inputmode="numeric" autocomplete="off" value="${qty}" aria-label="Cantidad de ${name}">` +
+    `${p.unit === '2x' ? '<small class="packs">packs</small>' : ''}${mas}</span>`;
+}
+
+export const getCart = () => cart;
+// Guarda el carrito y vuelve a dibujar lo que lo muestra, dejando el foco donde estaba (−, + o la cantidad).
+export function setCart(next) {
+  cart = next;
+  saveCart(localStorage, cart);
+  const a = document.activeElement;
+  const again = a?.closest?.('.ctrl') ? (a.dataset.act ? `[data-act="${a.dataset.act}"]` : '[data-qty]') + `[data-id="${a.dataset.id}"]` : null;
+  const where = a && sheet.contains(a) ? sheet : list;
+  render();
+  for (const box of sheet.querySelectorAll('.carrito-ficha')) box.innerHTML = qtyControl(getProduct(Number(box.dataset.id)));
+  document.dispatchEvent(new Event('carrito'));
+  if (again && !a.isConnected) (where.querySelector(again) ?? where.querySelector(`[data-act="mas"][data-id="${a.dataset.id}"]`))?.focus();
+}
+
 function row(p, showSection) {
   const img = p.image_url ? `<img class="foto-mini" src="${esc(p.image_url)}" alt="" loading="lazy">` : '';
   const where = showSection ? `<small>${esc(sectionName(p.section))}</small>` : '';
-  return `<li><button class="fila" data-id="${p.id}">${img}<span class="nombre">${esc(p.name)}${where}</span>` +
-    `<span class="precio">${formatPrice(p.price, p.unit)}</span></button></li>`;
+  return `<li class="fila-item"><button class="fila" data-id="${p.id}">${img}<span class="nombre">${esc(p.name)}${where}</span>` +
+    `<span class="precio">${formatPrice(p.price, p.unit)}</span></button>${qtyControl(p)}</li>`;
 }
 
 function renderLado() {
@@ -82,20 +109,39 @@ export function sheetView(p) {
   const img = p.image_url ? `<img class="foto" src="${esc(p.image_url)}" alt="Foto de ${esc(p.name)}">` : '';
   return `<h2 id="sheet-titulo">${esc(p.name)}</h2>` +
     `<p class="etiqueta-precio">${formatPrice(p.price, p.unit)}</p>` +
+    (p.unit === 'kg' ? pesaForm(p) : `<div class="carrito-ficha" data-id="${p.id}">${qtyControl(p)}</div>`) +
     `<p class="donde">${esc(sectionName(p.section))}</p>` +
     `<p class="cuando">Precio actualizado ${timeAgo(p.updated_at)}</p>${img}` +
     renderMap(p.section, { interactive: false }) +
     `<div class="acciones"><button class="boton primario" data-act="editar" data-id="${p.id}">Cambiar precio</button></div>`;
 }
 
+// Casillas de la pesa para productos por kilo: con una se calcula la otra (ver scaleFill).
+const pesaForm = p => `<form class="pesa" data-form="pesa" data-id="${p.id}" novalidate>
+  <label class="campo"><span>Peso que marca la pesa (kg)</span><input name="weight" inputmode="decimal" autocomplete="off" placeholder="ej: 1,250"></label>
+  <label class="campo"><span>Precio que marca la pesa</span><input name="amount" inputmode="numeric" autocomplete="off" placeholder="ej: $2.250"></label>
+  <p class="calculo" aria-live="polite"></p>
+  <p class="error" role="alert" hidden></p>
+  <button class="boton primario">Añadir al carrito</button>
+</form>`;
+
 export const openProduct = id => openSheet(sheetView(getProduct(id)));
 
-let toastTimer;
-export function toast(text, ms = 2200) {
-  toastEl.textContent = text;
+let toastTimer, toastUndo;
+// undo: función que deshace lo avisado; agrega el botón "Deshacer" al aviso.
+export function toast(text, ms = 2200, undo = null) {
+  toastUndo = undo;
+  toastEl.innerHTML = esc(text) + (undo ? ' <button class="deshacer" data-act="deshacer">Deshacer</button>' : '');
   toastEl.classList.add('ver');
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => toastEl.classList.remove('ver'), ms);
+  toastTimer = setTimeout(() => { toastEl.classList.remove('ver'); toastUndo = null; }, ms);
+}
+function undoToast() {
+  const undo = toastUndo;
+  toastUndo = null;
+  clearTimeout(toastTimer);
+  toastEl.classList.remove('ver');
+  undo?.();
 }
 
 function showAviso(text, retry) {
@@ -123,6 +169,7 @@ async function refresh() {
 // Acciones de los botones; las vistas de edición registran las suyas aquí.
 export const actions = {
   cerrar: () => sheet.close(),
+  deshacer: undoToast,
   reintentar: refresh,
 };
 

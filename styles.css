@@ -125,6 +125,33 @@ body.buscando #lado { display: none; }
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
+/* Control del carrito en cada fila y en la ficha */
+.fila-item { display: flex; align-items: center; border-bottom: 1px solid var(--carton); }
+.fila-item .fila { flex: 1; min-width: 0; border-bottom: 0; padding-right: 8px; }
+.ctrl { display: flex; align-items: center; gap: 4px; flex: none; padding-right: 8px; }
+.paso {
+  width: 48px; height: 48px; border: 2px solid var(--estante); border-radius: 6px;
+  background: #fff; color: var(--estante); font-size: 26px; font-weight: 700; line-height: 1; cursor: pointer;
+}
+.paso[data-act="mas"], .paso[data-act="pesar"] { background: var(--estante); color: #fff; }
+.cantidad {
+  width: 52px; height: 48px; padding: 0; text-align: center;
+  border: 2px solid var(--carton); border-radius: 6px; background: #fff;
+  font: 800 24px/1 var(--numeros); font-variant-numeric: tabular-nums;
+}
+.cantidad:focus-visible { border-color: var(--estante); outline: none; }
+.packs { color: var(--gris); font-size: 13px; }
+.carrito-ficha { margin: 0 0 14px; }
+.carrito-ficha .ctrl { padding: 0; }
+.pesa { margin: 0 0 16px; }
+.calculo { margin: -6px 0 12px; font: 800 26px/1.1 var(--numeros); font-stretch: 62%; min-height: 1.1em; }
+@media (max-width: 380px) {
+  .fila-item .fila { padding-left: 10px; gap: 8px; }
+  .precio { font-size: 22px; }
+  .paso { width: 44px; }
+  .cantidad { width: 44px; }
+}
+
 .resumen, .vacio { margin: 0; padding: 16px; color: var(--gris); }
 .vacio { color: var(--tinta); }
 .vacio p { margin: 0 0 12px; }
@@ -200,6 +227,11 @@ details.mas summary { min-height: 44px; display: flex; align-items: center; font
   opacity: 0; pointer-events: none; transition: opacity 150ms;
 }
 #toast.ver { opacity: 1; }
+#toast.ver:has(.deshacer) { pointer-events: auto; }
+.deshacer {
+  min-height: 44px; margin: -10px -8px -10px 10px; padding: 0 12px;
+  border: 0; background: none; color: var(--etiqueta); font-weight: 700; text-decoration: underline; cursor: pointer;
+}
 
 @media (min-width: 1024px) {
   .layout { display: grid; grid-template-columns: 380px 1fr; gap: 24px; padding: 0 12px; }

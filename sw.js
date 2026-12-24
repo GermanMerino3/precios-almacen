@@ -1,11 +1,12 @@
 // Abre la app sin señal. Con señal trae siempre los archivos nuevos (así una actualización
 // nunca mezcla archivos viejos y nuevos); si la red falla o tarda más de 3 s, usa la copia guardada.
-const CACHE = 'almacen-v5';
+const CACHE = 'almacen-v6';
 const TIMEOUT = 3000;
 const FILES = [
   './', 'index.html', 'styles.css', 'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png',
   'src/app.js', 'src/edit.js', 'src/api.js', 'src/config.js', 'src/store.js', 'src/search.js',
   'src/format.js', 'src/form.js', 'src/sections.js', 'src/map.js', 'src/photo.js', 'src/install.js',
+  'src/cart.js', 'src/cart-ui.js',
 ];
 
 self.addEventListener('install', e => {

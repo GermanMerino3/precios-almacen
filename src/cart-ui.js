@@ -1,14 +1,55 @@
-import { qtyOf, setQty, addWeighed, parseQty, scaleFill, formatWeight } from './cart.js';
+import { qtyOf, setQty, addWeighed, removeLine, lineTotal, cartTotal, cartCount, parseQty, scaleFill, formatWeight } from './cart.js';
 import { formatPrice } from './format.js';
-import { actions, getCart, getProduct, openProduct, setCart, sheet, toast } from './app.js';
+import { actions, esc, getCart, getProduct, openProduct, openSheet, qtyControl, setCart, sheet, toast } from './app.js';
 
-const product = el => getProduct(Number(el.dataset.id));
+// Si el producto se borró durante la venta, su línea del carrito sigue sirviendo para − y +.
+const product = el => getProduct(Number(el.dataset.id)) ?? getCart().find(l => l.id === Number(el.dataset.id));
 const step = (el, d) => {
   const p = product(el);
   setCart(setQty(getCart(), p, Math.max(0, qtyOf(getCart(), p.id) + d)));
 };
 
+const barra = document.querySelector('#carrito-barra');
+const plural = n => (n === 1 ? '1 producto' : `${n} productos`);
+
+function renderBarra() {
+  const cart = getCart();
+  barra.hidden = !cart.length;
+  barra.innerHTML = `<span>Carrito · ${plural(cartCount(cart))}</span><strong>${formatPrice(cartTotal(cart))}</strong>`;
+}
+
+// Detalle: una fila por línea, el total y "Nuevo carrito". Las líneas usan el nombre y precio guardados al añadirlas.
+function cartView() {
+  const cart = getCart();
+  const title = '<h2 id="sheet-titulo" data-vista="carrito">Carrito</h2>';
+  if (!cart.length) return `${title}<p class="vacio-carrito">El carrito está vacío.</p>`;
+  const lines = cart.map(l => {
+    const detail = l.unit === 'kg'
+      ? `<span class="detalle">${formatWeight(l.grams)}</span>` +
+        `<button class="paso quitar" data-act="quitar" data-key="${esc(l.key)}" aria-label="Quitar ${esc(l.name)} ${formatWeight(l.grams)}">×</button>`
+      : `<span class="detalle">${formatPrice(l.price, l.unit)}</span>${qtyControl({ id: l.id, name: l.name, unit: l.unit }, l.qty)}`;
+    return `<li><span class="nombre">${esc(l.name)}</span>${detail}<span class="subtotal">${formatPrice(lineTotal(l))}</span></li>`;
+  }).join('');
+  return `${title}<ul class="carrito-lineas">${lines}</ul>` +
+    `<p class="carrito-total"><span>Total</span><strong>${formatPrice(cartTotal(cart))}</strong></p>` +
+    '<div class="acciones"><button class="boton peligro" data-act="vaciar">Nuevo carrito</button></div>';
+}
+
+document.addEventListener('carrito', () => {
+  renderBarra();
+  if (sheet.open && sheet.querySelector('[data-vista=carrito]')) openSheet(cartView());
+});
+renderBarra();
+
 Object.assign(actions, {
+  carrito: () => openSheet(cartView()),
+  quitar: el => setCart(removeLine(getCart(), el.dataset.key)),
+  vaciar: () => {
+    const before = getCart();
+    setCart([]);
+    sheet.close();
+    toast('Carrito vaciado', 6000, () => setCart(before));
+  },
   mas: el => step(el, 1),
   menos: el => step(el, -1),
   pesar: el => {

@@ -48,15 +48,21 @@ export function qtyControl(p, qty = qtyOf(cart, p.id)) {
 }
 
 export const getCart = () => cart;
-// Guarda el carrito y vuelve a dibujar lo que lo muestra, dejando el foco donde estaba (−, + o la cantidad).
+// Guarda el carrito y cambia solo los controles de los productos cuya cantidad cambió
+// (redibujar toda la lista la haría leer completa en voz alta), dejando el foco donde estaba (−, + o la cantidad).
 export function setCart(next) {
+  const before = cart;
   cart = next;
   saveCart(localStorage, cart);
   const a = document.activeElement;
   const again = a?.closest?.('.ctrl') ? (a.dataset.act ? `[data-act="${a.dataset.act}"]` : '[data-qty]') + `[data-id="${a.dataset.id}"]` : null;
   const where = a && sheet.contains(a) ? sheet : list;
-  render();
-  for (const box of sheet.querySelectorAll('.carrito-ficha')) box.innerHTML = qtyControl(getProduct(Number(box.dataset.id)));
+  const changed = new Set([...before, ...cart].map(l => l.id).filter(id => qtyOf(before, id) !== qtyOf(cart, id)));
+  for (const id of changed) {
+    const p = getProduct(id);
+    if (!p) continue;
+    for (const c of document.querySelectorAll(`.fila-item[data-id="${id}"] .ctrl, .carrito-ficha[data-id="${id}"] .ctrl`)) c.outerHTML = qtyControl(p);
+  }
   document.dispatchEvent(new Event('carrito'));
   if (again && !a.isConnected) (where.querySelector(again) ?? where.querySelector(`[data-act="mas"][data-id="${a.dataset.id}"]`))?.focus();
 }
@@ -64,7 +70,7 @@ export function setCart(next) {
 function row(p, showSection) {
   const img = p.image_url ? `<img class="foto-mini" src="${esc(p.image_url)}" alt="" loading="lazy">` : '';
   const where = showSection ? `<small>${esc(sectionName(p.section))}</small>` : '';
-  return `<li class="fila-item"><button class="fila" data-id="${p.id}">${img}<span class="nombre">${esc(p.name)}${where}</span>` +
+  return `<li class="fila-item" data-id="${p.id}"><button class="fila" data-id="${p.id}">${img}<span class="nombre">${esc(p.name)}${where}</span>` +
     `<span class="precio">${formatPrice(p.price, p.unit)}</span></button>${qtyControl(p)}</li>`;
 }
 
@@ -155,6 +161,8 @@ async function refresh() {
     const { products: next, stale } = await loadCatalog({ fetchProducts, storage: localStorage });
     // Una lista pedida antes de un guardado no debe tapar el precio recién guardado.
     if (started < lastLocalChange) return;
+    // Redibujar borraría la cantidad que se está escribiendo; la próxima actualización trae los precios.
+    if (document.activeElement?.matches('[data-qty]')) return;
     showAviso(stale ? 'Sin conexión. Mostrando los precios guardados.' : '');
     setProducts(next);
   } catch {
